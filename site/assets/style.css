@@ -1,0 +1,56 @@
+/* Quantumclock layout and chart marks; shared components live in ds.css. */
+main { padding-bottom: 64px; min-width: 0; }
+.brand { color: var(--ds-ink); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.ds-topbar { text-align: center; overflow-wrap: anywhere; }
+.ds-topbar a { color: var(--ds-accent-on-dark); }
+section { padding-block: 40px; }
+.intro { text-align: left; padding-inline: 0; }
+.lede { max-width: 760px; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.hero-stats strong { font-variant-numeric: tabular-nums; }
+.split, .cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 16px; }
+.split h2, .card strong { font-size: clamp(26px,4vw,40px); overflow-wrap: anywhere; }
+.card strong { display: block; color: var(--ds-accent); }
+.key-band { border-radius: var(--ds-radius); padding: 40px 24px; margin-block: 36px; }
+.key-band .ds-mega { font-size: clamp(38px,7vw,88px); overflow-wrap: anywhere; }
+.section-title { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.muted, .section-title > span { color: var(--ds-muted); }
+.key-band .muted, .key-band .ds-muted { color: var(--ds-on-dark-muted); }
+.legend { display: flex; gap: 22px; flex-wrap: wrap; }
+.legend span::before { content: '●'; margin-right: 8px; color: var(--ds-accent); }
+.legend span:nth-child(2)::before { color: var(--ds-chart-7); }
+.legend span:nth-child(3)::before { color: var(--ds-chart-5); }
+.ds-chart .ds-series-1 { stroke: var(--ds-accent); }
+svg { width: 100%; height: auto; display: block; }
+svg text { fill: var(--ds-chart-axis); font-family: var(--ds-font); font-variant-numeric: tabular-nums; }
+.table-wrap, #largest, #spend-feed { overflow-x: auto; max-width: 100%; }
+table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.ds-table th:not(:first-child), .ds-table td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+caption { text-align: left; color: var(--ds-muted); }
+.prose { max-width: 880px; }
+.prose h2 { margin-top: 48px; }
+.prose .ds-hero { padding-inline: 0; text-align: left; }
+.spend { padding: 24px; margin-block: 16px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius); background: var(--ds-surface); }
+.large-move { border-color: var(--ds-accent); background: var(--ds-accent-soft); }
+.txid { overflow-wrap: anywhere; font-family: monospace; }
+.chart-ranges { display: flex; gap: 4px; flex-wrap: wrap; margin-block: 16px; width: fit-content; }
+.chart-line { fill: none; stroke-width: 2; }
+.ds-chart .chart-bar { fill: var(--ds-chart-7); stroke: none; }
+.chart-partial-bg { fill: var(--ds-chart-7); opacity: .16; }
+.chart-cursor { stroke: var(--ds-muted); stroke-dasharray: 3 4; pointer-events: none; }
+.chart-tooltip { font-variant-numeric: tabular-nums; min-height: 3em; }
+#balance-chart, #gross-chart { overflow-x: auto; }
+#sources { border-top: 1px solid var(--ds-line); }
+.ds-footer { text-align: center; }
+button { font: inherit; cursor: pointer; min-height: 44px; }
+#show-more { border: 1px solid var(--ds-line-strong); border-radius: var(--ds-radius-pill); padding: 12px 20px; background: var(--ds-surface); color: var(--ds-accent); }
+@media (max-width: 650px) {
+  section { padding-block: 28px; }
+  #balance-chart svg, #gross-chart svg { min-width: 640px; }
+  .ds-chart { padding: 12px; }
+  .hero-stats .ds-pill-stat { width: 100%; flex-wrap: wrap; }
+  .ds-toggle { flex-wrap: wrap; }
+  .spend { padding: 16px; }
+}
+
+.chart-live { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

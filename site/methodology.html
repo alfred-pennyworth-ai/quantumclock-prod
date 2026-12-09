@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="canonical" href="https://alfred-pennyworth-ai.github.io/quantumclock-prod/methodology.html" />
+    <meta name="build-commit" content="f6ba29cbab23" />
+    <title>Methodology — Quantumclock</title>
+    <meta
+      name="description"
+      content="Definitions, sources and limitations of Bitcoin public-key exposure data."
+    />
+    <meta property="og:title" content="Quantumclock methodology" />
+    <meta
+      property="og:description"
+      content="How exposed bitcoin balances and migration changes are measured."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://alfred-pennyworth-ai.github.io/quantumclock-prod/methodology.html" />
+    <meta property="og:site_name" content="Quantumclock" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Quantumclock methodology" />
+    <meta
+      name="twitter:description"
+      content="Sources, definitions and limits."
+    />
+    <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/ds.css" />
+    <link rel="stylesheet" href="assets/style.css" />
+    <script defer src="assets/ds.js"></script>
+    <script defer src="assets/site-ui.js"></script>
+    <script src="assets/analytics.js"></script>
+  </head>
+  <body>
+    <a class="ds-skip" href="#main">Skip to content</a>
+    <div class="ds-topbar">Exposure snapshot: <span id="data-freshness">Unavailable</span> · <a href="methodology.html">Sources & methodology</a></div>
+    <header class="ds-header"><div class="ds-container"><a class="brand" href="index.html">◷ Quantumclock</a><nav aria-label="Main"><a href="index.html">Dashboard</a><a href="p2pk.html">P2PK rotation</a><a href="methodology.html" aria-current="page">Methodology & sources ↗</a></nav></div></header>
+    <main id="main" class="ds-container prose">
+      <section class="ds-hero"><p class="eyebrow ds-eyebrow">Definitions / provenance / limits</p><h1>What the clock measures</h1><div class="hero-stats"><span class="ds-pill-stat">Visible-key balance <strong data-summary="total_btc">Unavailable</strong></span><span class="ds-pill-stat">P2PK balance <strong data-summary="p2pk">Unavailable</strong></span></div></section>
+      <p class="notice ds-notice">
+        No quantum computer can break these keys today. A visible public key is
+        a potential future vulnerability if sufficiently capable quantum
+        computers become available; this site gives no date for that
+        possibility.
+      </p>
+      <h2>Public keys and script types</h2>
+      <p>
+        Bitcoin outputs lock coins with spending conditions. Public keys are
+        elliptic-curve points; a sufficiently capable quantum computer could in
+        principle derive a private key from a public key. A hash of a public key
+        does not reveal that point directly.
+      </p>
+      <ul>
+        <li>
+          <strong>P2PK:</strong> a public key is directly present in the output
+          script. Its balance is structurally exposed.
+        </li>
+        <li>
+          <strong>P2TR (Taproot):</strong> the output contains a tweaked public
+          key, so key-path spending presents a structural exposure even when
+          scripts are hidden. This is an output key, not necessarily an internal
+          key or a previously used address.
+        </li>
+        <li>
+          <strong>P2PKH and P2WPKH:</strong> a spend reveals the public key.
+          Other unspent outputs to the same address then remain behind a visible
+          public key.
+        </li>
+        <li>
+          <strong>P2SH and P2WSH:</strong> spending reveals the redeem script or
+          witness script, which can reveal public keys. The source classifies
+          remaining balances at spent-from addresses as operational exposure;
+          script conditions and actual attack feasibility can differ.
+        </li>
+      </ul>
+      <p>
+        The six source categories do not overlap. “Exposed by spending” is an
+        operational classification based on address history, not a claim that
+        every script can be broken in the same way.
+      </p>
+      <h2>Measurements and calculations</h2>
+      <p>
+        <a href="https://bitcoinyears.com/quantum/"
+          >Bitcoin Years, from Bitview data</a
+        >
+        measures these balances from the UTXO set and publishes daily history.
+        The dashboard aggregates that series and computes net changes. The
+        separate P2PK rotation feed scans blocks independently as described
+        below. BTC amounts, supply shares, and address/key counts are source
+        measurements; changes, daily averages, and the straight-line
+        extrapolation are ours.
+      </p>
+      <p>
+        For each 1, 7, 30, 90 and 365-day window, we subtract the balance on the
+        exact earlier calendar date from the latest balance. Missing dates
+        produce unavailable metrics. The 30/90/365-day P2PK averages divide net
+        change by days. If the 365-day rate is negative, years to zero equals
+        latest P2PK balance divided by the magnitude of that daily rate, divided
+        by 365. This assumes a constant rate indefinitely and is not a forecast.
+      </p>
+      <p>
+        Net decreases do not prove migration to quantum-resistant outputs. They
+        may include consolidation, changes of custody, or movements to other
+        exposed types. Increases can reflect new outputs and newly revealed
+        keys. The line chart samples weekly observations plus the latest date;
+        calculations use the full daily series.
+      </p>
+      <h2 id="p2pk">P2PK rotation: net balance and verified gross spends</h2>
+      <p>
+        <a href="p2pk.html">P2PK rotation</a> charts all daily Bitcoin Years
+        P2PK balances (CC BY 4.0; normally lagging 2–3 days). Its net outflow is
+        the previous balance minus the ending balance: outflows minus new P2PK
+        outputs. This sign is the inverse of the dashboard’s balance delta.
+        Daily, Monday-start ISO-week and calendar-month totals use daily
+        differences; partial periods are labelled and missing observations make
+        a period unavailable.
+      </p>
+      <p>
+        The gross feed uses free public
+        <a href="https://mempool.space/docs/api">mempool.space</a> and
+        <a href="https://github.com/Blockstream/esplora/blob/master/API.md"
+          >Blockstream Esplora APIs</a
+        >. One raw block download per height is parsed locally, including legacy
+        and SegWit transactions; txids are double-SHA256 of non-witness
+        serialization. A candidate has a non-coinbase input with empty witness,
+        a push-only scriptSig and a last push shaped like a DER signature plus
+        sighash byte (9–73 bytes, beginning 0x30). Candidates can include bare
+        multisig. Only candidate transactions are fetched as JSON, and only
+        inputs whose prevout scriptpubkey_type is exactly p2pk are retained.
+        Each distinct funding transaction supplies its confirmation height/time
+        and coinbase flag.
+      </p>
+      <p>
+        Coin age is spending block time minus funding block time, in days and
+        years (365.25 days per year). “Mining year” applies only to a coinbase
+        funding transaction; other inputs show their funding year. “2009–2010
+        coinbase era” requires both a coinbase funding transaction and a funding
+        block timestamp in 2009 or 2010. It does not identify a miner. There is
+        no Satoshi or Patoshi attribution: this pipeline has no reliable
+        attribution source.
+      </p>
+      <p>
+        Partial windows sum only the scanned range, without annualising or
+        extrapolating. The operator backfill extends coverage backwards; later
+        commits will turn these windows into full windows as coverage grows.
+      </p>
+      <p>
+        Coverage is contiguous and disclosed prominently by first/last height
+        and UTC block timestamps. The incremental scanner ends at tip minus two
+        blocks, checks its checkpoint hash and rolls back on a detected reorg.
+        Windows of 7, 30 and 90 days end at the last scanned block timestamp;
+        full windows require complete coverage and retained history. Missing coverage or lost data is shown as unavailable.
+        These are snapshot windows, not a claim of live coverage through the
+        present. Bitcoin block timestamps are miner supplied and not perfectly
+        monotonic. The feed normally retains full details for the newest 300
+        transactions and every move of at least 50 BTC. To keep output below 1
+        MB, large records can be compacted and rows older than about 120 days
+        removed; the retained-history date advances. Exceptionally dense recent
+        histories shorten the feed further, retaining exact window contributions
+        grouped by block. Coverage, totals and the ten largest moves remain
+        independent of feed retention. The publication records the exact window
+        loss boundary in
+        <code>window_lost_before</code>; windows starting at that timestamp
+        remain eligible. <code>discarded_history</code> retains exact totals for
+        up to 1000 discarded block/time groups for replacement and rollback
+        accounting. <code>lost_through_height</code> marks older discarded
+        accounting that requires an offline rebuild if touched. The twenty
+        largest candidates retain a guaranteed prefix recorded by
+        <code>largest_exact_count</code>; rollback rebuilds when too few
+        guaranteed candidates remain for the top ten. Ages are rounded to 0.1
+        days. Only fully verified blocks are published, every 25 blocks or 30
+        seconds and at completion or stop; rollback publishes immediately.
+        Budget stops succeed; other failures exit nonzero after checkpointing
+        progress. Actions keeps checkpoints that pass snapshot validation,
+        otherwise restores the committed P2PK snapshot using git checkout.
+        Offline rebuild uses only the newest contiguous cache run. With no
+        completed scan, the page says unavailable.
+      </p>
+      <p>
+        Gross amounts count P2PK prevout inputs only; P2PK outputs created in
+        the same window are not netted. Destination types and amounts cover all
+        outputs of the spending transaction, including change and value from
+        other input types; inputs cannot be uniquely assigned to outputs. Fees
+        are not destination outputs. Repeated movement can be counted again if
+        it creates another P2PK output later spent. Neither gross spends nor net
+        outflows establish quantum-resistant custody.
+      </p>
+      <h2>Known gaps and uncertainty</h2>
+      <p>
+        The dataset excludes bare multisig (P2MS, described by the source as
+        approximately 67 BTC) and the genesis output. Figures normally lag 2–3
+        days. Lost coins remain counted: the data cannot determine whether their
+        owners can still spend them. Address counts are not people, wallets, or
+        necessarily distinct keys across all categories. Taproot exposure
+        follows its output-key design and does not imply that a hidden script or
+        internal key has been revealed.
+      </p>
+      <p>
+        The dashboard labels exposure dates separately from the current
+        mempool.space tip. We do not know the exact source snapshot block from
+        this CSV and do not assign the current tip to historical exposure
+        balances. USD values multiply the source BTC balance by a later price
+        snapshot and are approximate.
+      </p>
+      <h2>Why public estimates differ</h2>
+      <p>
+        Structural-only estimates around 1.9 million BTC count P2PK and Taproot.
+        Broader estimates around 7 million BTC also count spent-from hash
+        addresses that still hold coins. Those are different scopes, not
+        interchangeable estimates. Dates, script coverage and attribution
+        methods can also differ.
+      </p>
+      <p>
+        Independent context:
+        <a href="https://btc.network/quantum-exposure"
+          >btc.network (structural exposure)</a
+        >, <a href="https://qdaybtc.com/">QDay BTC</a> and
+        <a href="https://ellipticcurve.net/">Elliptic Curve</a>. These are links
+        for cross-checking; we do not scrape them or import their numbers.
+      </p>
+      <h2>Sources & attribution</h2>
+      <p>
+        <a href="https://bitcoinyears.com/quantum/"
+          >Bitcoin Years, from Bitview data</a
+        >,
+        <a href="https://bitcoinyears.com/data/quantum/exposure.csv"
+          >daily exposure CSV</a
+        >,
+        <a href="https://doi.org/10.5281/zenodo.24952817"
+          >DOI 10.5281/zenodo.24952817</a
+        >, licensed under
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+        Our aggregation, sampling and derived metrics are modifications. The
+        <a href="index.html#sources">dashboard attribution</a> reports the
+        actual figure date and fetch timestamp from the data files.
+      </p>
+      <p>
+        <a href="https://mempool.space/">mempool.space</a> provides the
+        <a href="https://mempool.space/api/blocks/tip/height">tip height</a> and
+        <a href="https://mempool.space/api/v1/prices"
+          >USD/EUR/GBP price snapshot</a
+        >
+        through its free public API, without keys. Its API responses are not
+        represented here as covered by the Bitcoin Years CC BY licence. Price
+        and fetch timestamps appear on the dashboard.
+      </p>
+      <h2>Refresh and failure handling</h2>
+      <p>
+        GitHub Actions refreshes at 06:20 UTC daily, after the source’s usual
+        approximately 04:10 UTC update, and on pushes to main or manual runs.
+        Schedules can run late. Requests use a descriptive user agent and
+        bounded retries, honoring Retry-After. Network failures retain the
+        previous summary and chain files and remove chart data; displayed
+        timestamps disclose their age. Invalid exposure sums fail the build step
+        visibly and preserve the previous summary. Missing files show
+        unavailable rather than invented balances.
+      </p>
+      <p>We use PostHog for anonymous usage analytics.</p>
+    </main>
+    <footer class="ds-footer">Quantumclock · Public data, explicit limits. <a href="methodology.html">Sources & attribution</a> · Bitcoin Years / Bitview (CC BY 4.0) · mempool.space</footer>
+  </body>
+</html>
